@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
+import { StarRating } from '@/components/recipe/star-rating';
 
 type RecipeCardProps = {
   recipe: Recipe;
@@ -28,14 +29,17 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             data-ai-hint={recipe.imageHint}
           />
         </div>
-        <div className="p-6 pb-0">
+        <div className="p-6 pb-2">
           <CardTitle className="font-headline text-xl leading-snug">
             {recipe.title}
           </CardTitle>
+           <div className="mt-2">
+            <StarRating rating={recipe.rating} iconSize={16} />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-6 pt-2">
-        <CardDescription className="line-clamp-3">
+        <CardDescription className="line-clamp-2">
           {recipe.description}
         </CardDescription>
       </CardContent>

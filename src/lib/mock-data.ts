@@ -17,6 +17,7 @@ export const RECIPES: Recipe[] = [
     servings: '4-6 servings',
     imageUrl: spaghettiImage.imageUrl,
     imageHint: spaghettiImage.imageHint,
+    rating: 5,
     ingredients: {
       imperial: [
         '1 tbsp olive oil',
@@ -66,6 +67,7 @@ export const RECIPES: Recipe[] = [
     servings: '24 cookies',
     imageUrl: cookiesImage.imageUrl,
     imageHint: cookiesImage.imageHint,
+    rating: 5,
     ingredients: {
       imperial: [
         '2 1/4 cups all-purpose flour',
@@ -112,6 +114,7 @@ export const RECIPES: Recipe[] = [
     servings: '4 servings',
     imageUrl: curryImage.imageUrl,
     imageHint: curryImage.imageHint,
+    rating: 4,
     ingredients: {
       imperial: [
         '1 tbsp coconut oil',
@@ -160,6 +163,7 @@ export const RECIPES: Recipe[] = [
     servings: '12 pancakes',
     imageUrl: pancakesImage.imageUrl,
     imageHint: pancakesImage.imageHint,
+    rating: 3,
     ingredients: {
       imperial: [
         '2 cups all-purpose flour',

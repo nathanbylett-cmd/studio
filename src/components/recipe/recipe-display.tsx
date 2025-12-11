@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { StarRating } from '@/components/recipe/star-rating';
 
 type RecipeDisplayProps = {
   recipe: Recipe;
@@ -54,6 +55,12 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
     });
   };
 
+  const handleRatingChange = (newRating: number) => {
+    // In a real app, you'd save this to a database.
+    // For now, we just update the local state.
+    setRecipe(prev => ({...prev, rating: newRating}));
+  }
+
   const infoBadges = [
     { icon: Clock, label: 'Prep', value: recipe.prepTime },
     { icon: UtensilsCrossed, label: 'Cook', value: recipe.cookTime },
@@ -63,9 +70,14 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-4xl font-bold tracking-tight font-headline">
-          {recipe.title}
-        </h1>
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight font-headline">
+            {recipe.title}
+          </h1>
+           <div className="mt-2">
+            <StarRating rating={recipe.rating} onRatingChange={handleRatingChange} />
+          </div>
+        </div>
         <div className="flex items-center gap-2">
           <Tabs
             value={unitSystem}
@@ -166,7 +178,7 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold shrink-0 mt-1">
                         {index + 1}
                       </div>
-                      <p className="flex-1 pt-1">{step}</p>
+                      <p className="flex-1 pt-1">{step.replace(/^\d+\.\s*/, '')}</p>
                     </li>
                   ))}
                 </ol>

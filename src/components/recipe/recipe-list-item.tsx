@@ -3,6 +3,7 @@ import type { Recipe } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
+import { StarRating } from './star-rating';
 
 type RecipeListItemProps = {
   recipe: Recipe;
@@ -29,15 +30,18 @@ export function RecipeListItem({ recipe }: RecipeListItemProps) {
             <p className="text-sm text-muted-foreground line-clamp-2">
               {recipe.description}
             </p>
-             <div className="flex items-center gap-2 pt-1">
-                <Badge variant="secondary" className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{recipe.prepTime} Prep</span>
-                </Badge>
-                <Badge variant="secondary" className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{recipe.cookTime} Cook</span>
-                </Badge>
+            <div className="flex items-center gap-4 pt-1">
+                <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>{recipe.prepTime} Prep</span>
+                    </Badge>
+                    <Badge variant="secondary" className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>{recipe.cookTime} Cook</span>
+                    </Badge>
+                </div>
+                <StarRating rating={recipe.rating} iconSize={16} />
             </div>
           </div>
         </div>

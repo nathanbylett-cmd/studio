@@ -13,4 +13,5 @@ export type Recipe = {
   servings: string;
   imageUrl: string;
   imageHint: string;
+  rating: number;
 };
