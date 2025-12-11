@@ -194,26 +194,30 @@ const Sidebar = React.forwardRef<
 
     if (isMobile) {
       return (
-        <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        <Sheet open={openMobile} onOpenChange={setOpenMobile}>
           <SheetContent
-            data-sidebar="sidebar"
-            data-mobile="true"
+            side={side}
             className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground flex flex-col"
             style={
               {
-                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+                '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
               } as React.CSSProperties
             }
-            side={side}
           >
-            <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar Menu</SheetTitle>
-              <SheetDescription>Navigation links for the application.</SheetDescription>
+             <SheetHeader className="p-2 border-b border-sidebar-border">
+                <SheetTitle>
+                    <Slot>{(children as any)?.props?.children?.[0]?.props?.children}</Slot>
+                </SheetTitle>
+                <SheetDescription className="sr-only">
+                    Sidebar navigation menu.
+                </SheetDescription>
             </SheetHeader>
-            {children}
+            <div className="flex-1 overflow-y-auto">
+              {(children as any)?.props?.children?.slice(1)}
+            </div>
           </SheetContent>
         </Sheet>
-      )
+      );
     }
 
     return (
@@ -765,3 +769,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
