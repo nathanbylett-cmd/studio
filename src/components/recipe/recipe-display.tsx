@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { StarRating } from '@/components/recipe/star-rating';
+import { useToast } from '@/hooks/use-toast';
 
 type RecipeDisplayProps = {
   recipe: Recipe;
@@ -28,6 +29,7 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
   const [theme, setTheme] = useState<Theme>('light');
   const [adjustment, setAdjustment] = useState('');
   const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
   
   useEffect(() => {
     // Check for saved theme in local storage or user's system preference
@@ -56,9 +58,16 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
   };
 
   const handleRatingChange = (newRating: number) => {
-    // In a real app, you'd save this to a database.
-    // For now, we just update the local state.
+    // In a real app, this would save to a database.
+    // Since this is a demo with mock data, we'll update the local state
+    // and show a toast notification. The change will not persist if you
+    // navigate away and come back.
     setRecipe(prev => ({...prev, rating: newRating}));
+    console.log(`New rating for ${recipe.title}: ${newRating}`);
+    toast({
+      title: 'Rating Updated!',
+      description: `You rated "${recipe.title}" ${newRating} star(s). This is a demo and will not be saved.`,
+    });
   }
 
   const infoBadges = [
