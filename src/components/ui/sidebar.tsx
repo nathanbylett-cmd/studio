@@ -57,7 +57,7 @@ const SidebarProvider = React.forwardRef<
 >(
   (
     {
-      defaultOpen = true,
+      defaultOpen = false,
       open: openProp,
       onOpenChange: setOpenProp,
       className,
@@ -92,8 +92,8 @@ const SidebarProvider = React.forwardRef<
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {
       return isMobile
-        ? setOpenMobile((open) => !open)
-        : setOpen((open) => !open)
+        ? setOpenMobile((current) => !current)
+        : setOpen((current) => !current)
     }, [isMobile, setOpen, setOpenMobile])
 
     // Adds a keyboard shortcut to toggle the sidebar.
@@ -217,6 +217,9 @@ const Sidebar = React.forwardRef<
               } as React.CSSProperties
             }
           >
+             {/* The children are React.cloneElement'd so we can't access them directly.
+                 This is a bit of a hack to get the title from the first child.
+              */}
             <SheetHeader className="border-b border-sidebar-border p-2">
                <SheetTitle>{(children as any)?.props?.children?.[0]?.props?.children}</SheetTitle>
                <SheetDescription className="sr-only">Sidebar navigation menu</SheetDescription>
@@ -241,24 +244,25 @@ const Sidebar = React.forwardRef<
         {/* This is what handles the sidebar gap on desktop */}
         <div
           className={cn(
-            "duration-200 relative h-svh w-[--sidebar-width] bg-transparent transition-[width] ease-linear",
+            "duration-200 relative h-svh bg-transparent transition-[width] ease-linear",
+            "group-data-[state=expanded]:w-[--sidebar-width]",
+            "group-data-[collapsible=icon][data-state=collapsed]:w-[var(--sidebar-width-icon)]",
             "group-data-[collapsible=offcanvas]:w-0",
             "group-data-[side=right]:rotate-180",
-            variant === "floating" || variant === "inset"
-              ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
-              : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]"
+            (variant === "floating" || variant === "inset") && "group-data-[collapsible=icon][data-state=collapsed]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]",
           )}
         />
         <div
           className={cn(
-            "duration-200 fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear md:flex",
+            "duration-200 fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] ease-linear md:flex",
+            "group-data-[state=expanded]:w-[--sidebar-width]",
             side === "left"
               ? "left-0 group-data-[collapsible=offcanvas][data-state=collapsed]:-left-[var(--sidebar-width)]"
               : "right-0 group-data-[collapsible=offcanvas][data-state=collapsed]:-right-[var(--sidebar-width)]",
             // Adjust the padding for floating and inset variants.
-            variant === "floating" || variant === "inset"
-              ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
-              : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
+            (variant === "floating" || variant === "inset")
+              ? "p-2 group-data-[collapsible=icon][data-state=collapsed]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
+              : "group-data-[collapsible=icon][data-state=collapsed]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
             className
           )}
           {...props}
@@ -340,10 +344,10 @@ const SidebarInset = React.forwardRef<
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background transition-[margin-left] duration-200 ease-linear",
-        "md:peer-data-[collapsible=icon][data-state=expanded]:ml-[--sidebar-width]",
-        "md:peer-data-[collapsible=icon][data-state=collapsed]:ml-[--sidebar-width-icon]",
-        "md:peer-data-[collapsible=offcanvas][data-state=expanded]:ml-[--sidebar-width]",
-        "md:peer-data-[collapsible=offcanvas][data-state=collapsed]:ml-0",
+        "md:group-data-[collapsible=icon][data-state=expanded]:ml-[--sidebar-width]",
+        "md:group-data-[collapsible=icon][data-state=collapsed]:ml-[--sidebar-width-icon]",
+        "md:group-data-[collapsible=offcanvas][data-state=expanded]:ml-[--sidebar-width]",
+        "md:group-data-[collapsible=offcanvas][data-state=collapsed]:ml-0",
         className
       )}
       {...props}
