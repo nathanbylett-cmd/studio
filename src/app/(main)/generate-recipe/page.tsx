@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { generateRecipeAction } from './actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -31,7 +31,7 @@ function SubmitButton() {
 }
 
 export default function GenerateRecipePage() {
-  const [state, formAction] = useFormState(generateRecipeAction, initialState);
+  const [state, formAction] = useActionState(generateRecipeAction, initialState);
 
   return (
     <div className="container mx-auto max-w-4xl space-y-8">
