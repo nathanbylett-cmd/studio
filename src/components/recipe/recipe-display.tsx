@@ -1,25 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Image from 'next/image';
-import { Clock, Users, UtensilsCrossed } from 'lucide-react';
+import { Clock, Users, UtensilsCrossed, Sparkles, Loader2 } from 'lucide-react';
 import type { Recipe } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type RecipeDisplayProps = {
   recipe: Recipe;
+  adjustRecipeAction: (recipe: Recipe, request: string) => Promise<Recipe>;
 };
 
 type UnitSystem = 'imperial' | 'metric';
 type DisplayStyle = 'digital' | 'vintage';
 
-export function RecipeDisplay({ recipe }: RecipeDisplayProps) {
+export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: RecipeDisplayProps) {
+  const [recipe, setRecipe] = useState(initialRecipe);
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
   const [displayStyle, setDisplayStyle] = useState<DisplayStyle>('digital');
+  const [adjustment, setAdjustment] = useState('');
+  const [isPending, startTransition] = useTransition();
+
+  const handleAdjustRecipe = () => {
+    startTransition(async () => {
+      const newRecipe = await adjustRecipeAction(recipe, adjustment);
+      setRecipe(newRecipe);
+    });
+  };
 
   const infoBadges = [
     { icon: Clock, label: 'Prep', value: recipe.prepTime },
@@ -54,6 +68,34 @@ export function RecipeDisplay({ recipe }: RecipeDisplayProps) {
           </Tabs>
         </div>
       </div>
+      
+      <Card>
+        <CardContent className="p-6">
+          <div className="space-y-2">
+            <Label htmlFor="adjustment">Adjust Recipe</Label>
+            <div className="flex gap-2">
+              <Input
+                id="adjustment"
+                name="adjustment"
+                placeholder="e.g., make it gluten-free, double the recipe"
+                value={adjustment}
+                onChange={(e) => setAdjustment(e.target.value)}
+              />
+              <Button onClick={handleAdjustRecipe} disabled={isPending}>
+                {isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" />
+                )}
+                Adjust
+              </Button>
+            </div>
+             <p className="text-sm text-muted-foreground">
+                Let AI adjust the recipe for you.
+              </p>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card className={cn('overflow-hidden', displayStyle === 'vintage' && 'recipe-vintage')}>
         <div className={cn(displayStyle === 'vintage' && 'recipe-image-wrapper')}>

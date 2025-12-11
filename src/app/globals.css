@@ -83,13 +83,15 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground;
   }
 }
 
 @layer components {
   .recipe-vintage {
-    @apply bg-[#fbf8f5] border border-stone-300 shadow-lg;
+    @apply border border-stone-300 shadow-lg;
+    background-image: url('https://images.unsplash.com/photo-1513475382503-60b13f458c0f?w=1200');
+    background-size: cover;
   }
   .recipe-vintage .recipe-image-wrapper {
      filter: sepia(0.2) contrast(0.95) brightness(1.05);
