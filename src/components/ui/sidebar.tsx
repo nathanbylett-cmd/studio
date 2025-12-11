@@ -188,7 +188,7 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const { isMobile, state, openMobile, setOpenMobile, open } = useSidebar()
 
     if (collapsible === "none") {
       return (
@@ -217,11 +217,10 @@ const Sidebar = React.forwardRef<
               } as React.CSSProperties
             }
           >
-             {/* The children are React.cloneElement'd so we can't access them directly.
-                 This is a bit of a hack to get the title from the first child.
-              */}
             <SheetHeader className="border-b border-sidebar-border p-2">
-               <SheetTitle>{(children as any)?.props?.children?.[0]?.props?.children}</SheetTitle>
+               <SheetTitle>
+                 {(children as any)?.props?.children?.[0]?.props?.children}
+              </SheetTitle>
                <SheetDescription className="sr-only">Sidebar navigation menu</SheetDescription>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto">
@@ -235,34 +234,25 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className="group peer hidden md:block text-sidebar-foreground"
+        className={cn(
+            "group peer hidden md:block text-sidebar-foreground",
+            "transition-all duration-300 ease-in-out",
+            collapsible === 'offcanvas' && !open && "w-0",
+            collapsible === 'offcanvas' && open && "w-[var(--sidebar-width)]",
+            collapsible === 'icon' && !open && "w-[var(--sidebar-width-icon)]",
+            collapsible === 'icon' && open && "w-[var(--sidebar-width)]",
+        )}
         data-state={state}
         data-collapsible={collapsible}
         data-variant={variant}
         data-side={side}
       >
-        {/* This is what handles the sidebar gap on desktop */}
         <div
           className={cn(
-            "duration-200 relative h-svh bg-transparent transition-[width] ease-linear",
-            "group-data-[state=expanded]:w-[--sidebar-width]",
-            "group-data-[collapsible=icon][data-state=collapsed]:w-[var(--sidebar-width-icon)]",
-            "group-data-[collapsible=offcanvas]:w-0",
-            "group-data-[side=right]:rotate-180",
-            (variant === "floating" || variant === "inset") && "group-data-[collapsible=icon][data-state=collapsed]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]",
-          )}
-        />
-        <div
-          className={cn(
-            "duration-200 fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] ease-linear md:flex",
-            "group-data-[state=expanded]:w-[--sidebar-width]",
-            side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas][data-state=collapsed]:-left-[var(--sidebar-width)]"
-              : "right-0 group-data-[collapsible=offcanvas][data-state=collapsed]:-right-[var(--sidebar-width)]",
-            // Adjust the padding for floating and inset variants.
-            (variant === "floating" || variant === "inset")
-              ? "p-2 group-data-[collapsible=icon][data-state=collapsed]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
-              : "group-data-[collapsible=icon][data-state=collapsed]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
+            "fixed inset-y-0 z-10 flex h-svh flex-col",
+             collapsible === 'offcanvas' && side === 'left' && !open && "-left-[var(--sidebar-width)]",
+             collapsible === 'offcanvas' && side === 'right' && !open && "-right-[var(--sidebar-width)]",
+             open && "w-[var(--sidebar-width)]",
             className
           )}
           {...props}
@@ -339,15 +329,14 @@ const SidebarInset = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"main">
 >(({ className, ...props }, ref) => {
+  const { open, isMobile } = useSidebar()
   return (
     <main
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background transition-[margin-left] duration-200 ease-linear",
-        "md:group-data-[collapsible=icon][data-state=expanded]:ml-[--sidebar-width]",
-        "md:group-data-[collapsible=icon][data-state=collapsed]:ml-[--sidebar-width-icon]",
-        "md:group-data-[collapsible=offcanvas][data-state=expanded]:ml-[--sidebar-width]",
-        "md:group-data-[collapsible=offcanvas][data-state=collapsed]:ml-0",
+        "md:ml-[var(--sidebar-width-icon)]",
+        !isMobile && open && "md:ml-[var(--sidebar-width)]",
         className
       )}
       {...props}
