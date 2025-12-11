@@ -204,13 +204,15 @@ const Sidebar = React.forwardRef<
               } as React.CSSProperties
             }
           >
-             <SheetHeader className="p-2 border-b border-sidebar-border">
-                <SheetTitle>
-                    <Slot>{(children as any)?.props?.children?.[0]?.props?.children}</Slot>
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                    Sidebar navigation menu.
-                </SheetDescription>
+            <SheetHeader className="border-b border-sidebar-border p-2">
+              <SheetTitle>
+                <Slot>
+                  {(children as any)?.props?.children?.[0]?.props?.children}
+                </Slot>
+              </SheetTitle>
+              <SheetDescription className="sr-only">
+                Sidebar navigation menu.
+              </SheetDescription>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto">
               {(children as any)?.props?.children?.slice(1)}
@@ -769,5 +771,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-    
