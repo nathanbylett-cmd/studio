@@ -115,6 +115,19 @@ const SidebarProvider = React.forwardRef<
     // We add a state so that we can do data-state="expanded" or "collapsed".
     // This makes it easier to style the sidebar with Tailwind classes.
     const state = open ? "expanded" : "collapsed"
+    
+    React.useEffect(() => {
+      console.log('[Sidebar] Screen size changed. isMobile:', isMobile);
+    }, [isMobile]);
+
+    React.useEffect(() => {
+      console.log(`[Sidebar] Desktop state changed. open: ${open}, state: ${state}`);
+    }, [open, state]);
+
+    React.useEffect(() => {
+      console.log(`[Sidebar] Mobile state changed. openMobile: ${openMobile}`);
+    }, [openMobile]);
+
 
     const contextValue = React.useMemo<SidebarContext>(
       () => ({
@@ -168,7 +181,7 @@ const Sidebar = React.forwardRef<
     {
       side = "left",
       variant = "sidebar",
-      collapsible = "offcanvas",
+      collapsible = "icon",
       className,
       children,
       ...props
@@ -205,14 +218,8 @@ const Sidebar = React.forwardRef<
             }
           >
             <SheetHeader className="border-b border-sidebar-border p-2">
-              <SheetTitle>
-                <Slot>
-                  {(children as any)?.props?.children?.[0]?.props?.children}
-                </Slot>
-              </SheetTitle>
-              <SheetDescription className="sr-only">
-                Sidebar navigation menu.
-              </SheetDescription>
+               <SheetTitle>{(children as any)?.props?.children?.[0]?.props?.children}</SheetTitle>
+               <SheetDescription className="sr-only">Sidebar navigation menu</SheetDescription>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto">
               {(children as any)?.props?.children?.slice(1)}
