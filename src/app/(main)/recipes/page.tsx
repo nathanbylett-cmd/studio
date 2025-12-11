@@ -6,7 +6,7 @@ import { RECIPES } from '@/lib/mock-data';
 import { RecipeCard } from '@/components/recipe/recipe-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 
 export default function RecipesPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -24,6 +24,11 @@ export default function RecipesPage() {
       recipe.keywords.some(k => k.toLowerCase().includes(lowercasedTerm))
     );
     setFilteredRecipes(results);
+  };
+
+  const clearSearch = () => {
+    setSearchTerm('');
+    setFilteredRecipes(RECIPES);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -44,11 +49,23 @@ export default function RecipesPage() {
             <Input
               type="search"
               placeholder="Search recipes..."
-              className="pl-8"
+              className="pl-8 pr-8"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleKeyDown}
             />
+            {searchTerm && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full text-muted-foreground"
+                onClick={clearSearch}
+              >
+                <X className="h-4 w-4" />
+                <span className="sr-only">Clear search</span>
+              </Button>
+            )}
           </div>
           <Button variant="outline">Filters</Button>
         </div>
