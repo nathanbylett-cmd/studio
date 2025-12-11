@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useEffect } from 'react';
 import Image from 'next/image';
-import { Clock, Users, UtensilsCrossed, Sparkles, Loader2, Sun, Moon } from 'lucide-react';
+import { Clock, Users, UtensilsCrossed, Sparkles, Loader2, Sun, Moon, Save } from 'lucide-react';
 import type { Recipe } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,7 +24,9 @@ type UnitSystem = 'imperial' | 'metric';
 type Theme = 'light' | 'dark';
 
 export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: RecipeDisplayProps) {
-  const [recipe, setRecipe] = useState(initialRecipe);
+  const [originalRecipe, setOriginalRecipe] = useState(initialRecipe);
+  const [displayedRecipe, setDisplayedRecipe] = useState(initialRecipe);
+  const [adjustedRecipe, setAdjustedRecipe] = useState<Recipe | null>(null);
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
   const [theme, setTheme] = useState<Theme>('light');
   const [adjustment, setAdjustment] = useState('');
@@ -52,23 +54,45 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
 
   const handleAdjustRecipe = () => {
     startTransition(async () => {
-      const newRecipe = await adjustRecipeAction(recipe, adjustment);
-      setRecipe(newRecipe);
+      const newRecipe = await adjustRecipeAction(originalRecipe, adjustment);
+      setAdjustedRecipe(newRecipe);
+      setDisplayedRecipe(newRecipe);
     });
   };
 
+  const handleSaveAdjustments = () => {
+    if (adjustedRecipe) {
+      setOriginalRecipe(adjustedRecipe);
+      setAdjustedRecipe(null); // Clear the adjusted recipe state
+      toast({
+        title: 'Recipe Saved!',
+        description: 'Your adjustments have been saved for this session.',
+      });
+    }
+  };
+  
   const handleRatingChange = (newRating: number) => {
     // In a real app, this would save to a database.
     // Since this is a demo with mock data, we'll update the local state
     // and show a toast notification. The change will not persist if you
     // navigate away and come back.
-    setRecipe(prev => ({...prev, rating: newRating}));
-    console.log(`New rating for ${recipe.title}: ${newRating}`);
+    const updatedRecipe = {...displayedRecipe, rating: newRating};
+    setDisplayedRecipe(updatedRecipe);
+    if(originalRecipe.id === updatedRecipe.id) {
+      setOriginalRecipe(updatedRecipe);
+    }
+    if (adjustedRecipe && adjustedRecipe.id === updatedRecipe.id) {
+      setAdjustedRecipe(updatedRecipe);
+    }
+
+    console.log(`New rating for ${displayedRecipe.title}: ${newRating}`);
     toast({
       title: 'Rating Updated!',
-      description: `You rated "${recipe.title}" ${newRating} star(s). This is a demo and will not be saved.`,
+      description: `You rated "${displayedRecipe.title}" ${newRating} star(s). This is a demo and will not be saved permanently.`,
     });
   }
+
+  const recipe = displayedRecipe;
 
   const infoBadges = [
     { icon: Clock, label: 'Prep', value: recipe.prepTime },
@@ -111,28 +135,44 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
       
       <Card>
         <CardContent className="p-6">
-          <div className="space-y-2">
-            <Label htmlFor="adjustment">Adjust Recipe</Label>
-            <div className="flex gap-2">
-              <Input
-                id="adjustment"
-                name="adjustment"
-                placeholder="e.g., make it gluten-free, double the recipe"
-                value={adjustment}
-                onChange={(e) => setAdjustment(e.target.value)}
-              />
-              <Button onClick={handleAdjustRecipe} disabled={isPending}>
-                {isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="mr-2 h-4 w-4" />
-                )}
-                Adjust
-              </Button>
-            </div>
-             <p className="text-sm text-muted-foreground">
-                Let AI adjust the recipe for you.
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="adjustment">Adjust Recipe</Label>
+              <div className="flex gap-2 mt-2">
+                <Input
+                  id="adjustment"
+                  name="adjustment"
+                  placeholder="e.g., make it gluten-free, double the recipe"
+                  value={adjustment}
+                  onChange={(e) => setAdjustment(e.target.value)}
+                />
+                <Button onClick={handleAdjustRecipe} disabled={isPending}>
+                  {isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="mr-2 h-4 w-4" />
+                  )}
+                  Adjust
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">
+                  Let AI adjust the recipe for you.
               </p>
+            </div>
+             {adjustedRecipe && (
+                <div className="p-4 bg-secondary rounded-md text-secondary-foreground">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h4 className="font-semibold">Adjustments Ready</h4>
+                      <p className="text-sm">Review the changes below and save them if you're happy.</p>
+                    </div>
+                    <Button onClick={handleSaveAdjustments} size="sm">
+                      <Save className="mr-2 h-4 w-4" />
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              )}
           </div>
         </CardContent>
       </Card>
