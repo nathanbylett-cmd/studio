@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "spaghetti-bolognese",
+      "description": "A classic Italian dish with a rich meat sauce and pasta.",
+      "imageUrl": "https://images.unsplash.com/photo-1627042633145-b780d842ba45?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzcGFnaGV0dGklMjBib2xvZ25lc2V8ZW58MHx8fHwxNzY1NDgyMDY1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spaghetti bolognese"
+    },
+    {
+      "id": "chocolate-chip-cookies",
+      "description": "Warm, gooey, and packed with chocolate chips.",
+      "imageUrl": "https://images.unsplash.com/photo-1664339030031-176a7e4d1a4c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaG9jb2xhdGUlMjBjb29raWVzfGVufDB8fHx8MTc2NTQxOTk4Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate cookies"
+    },
+    {
+      "id": "chicken-curry",
+      "description": "A flavorful and aromatic chicken curry with a creamy coconut milk base.",
+      "imageUrl": "https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjaGlja2VuJTIwY3Vycnl8ZW58MHx8fHwxNzY1MzgyOTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chicken curry"
+    },
+    {
+      "id": "pancakes",
+      "description": "Fluffy buttermilk pancakes, perfect for a weekend breakfast.",
+      "imageUrl": "https://images.unsplash.com/photo-1517306085770-871ff74b2274?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmbHVmZnklMjBwYW5jYWtlc3xlbnwwfHx8fDE3NjU0NzQ5MDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fluffy pancakes"
+    }
+  ]
 }

@@ -1,0 +1,134 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Clock, Users, UtensilsCrossed } from 'lucide-react';
+import type { Recipe } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+type RecipeDisplayProps = {
+  recipe: Recipe;
+};
+
+type UnitSystem = 'imperial' | 'metric';
+type DisplayStyle = 'digital' | 'vintage';
+
+export function RecipeDisplay({ recipe }: RecipeDisplayProps) {
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
+  const [displayStyle, setDisplayStyle] = useState<DisplayStyle>('digital');
+
+  const infoBadges = [
+    { icon: Clock, label: 'Prep', value: recipe.prepTime },
+    { icon: UtensilsCrossed, label: 'Cook', value: recipe.cookTime },
+    { icon: Users, label: 'Serves', value: recipe.servings },
+  ];
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-4xl font-bold tracking-tight font-headline">
+          {recipe.title}
+        </h1>
+        <div className="flex items-center gap-2">
+          <Tabs
+            value={unitSystem}
+            onValueChange={(value) => setUnitSystem(value as UnitSystem)}
+          >
+            <TabsList>
+              <TabsTrigger value="imperial">Imperial</TabsTrigger>
+              <TabsTrigger value="metric">Metric</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs
+            value={displayStyle}
+            onValueChange={(value) => setDisplayStyle(value as DisplayStyle)}
+          >
+            <TabsList>
+              <TabsTrigger value="digital">Digital</TabsTrigger>
+              <TabsTrigger value="vintage">Vintage</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      </div>
+
+      <Card className={cn('overflow-hidden', displayStyle === 'vintage' && 'recipe-vintage')}>
+        <div className={cn(displayStyle === 'vintage' && 'recipe-image-wrapper')}>
+            <div className="relative aspect-[16/9] w-full">
+            <Image
+                src={recipe.imageUrl}
+                alt={recipe.title}
+                fill
+                className="object-cover"
+                data-ai-hint={recipe.imageHint}
+            />
+            </div>
+        </div>
+        <CardContent className="p-6 md:p-8">
+          <div className="space-y-6">
+            <p className="text-lg text-muted-foreground">{recipe.description}</p>
+            <div className="flex flex-wrap items-center gap-4">
+              {infoBadges.map((badge) => (
+                <div key={badge.label} className="flex items-center gap-2">
+                  <badge.icon className="h-5 w-5 text-primary" />
+                  <div>
+                    <div className="text-sm font-medium">{badge.label}</div>
+                    <div className="text-sm text-muted-foreground">{badge.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            <Separator />
+
+            <div className="grid gap-8 md:grid-cols-3">
+              <div className="md:col-span-1">
+                <h2 className="text-2xl font-bold font-headline mb-4">Ingredients</h2>
+                <ul className="space-y-2">
+                  {recipe.ingredients[unitSystem].map((ingredient, index) => (
+                    <li key={index} className="flex items-start">
+                      <span className="mr-2 mt-1 block h-2 w-2 rounded-full bg-primary/50 shrink-0"></span>
+                      <span>{ingredient}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-2">
+                <h2 className="text-2xl font-bold font-headline mb-4">Instructions</h2>
+                <ol className="space-y-4">
+                  {recipe.instructions.map((step, index) => (
+                    <li key={index} className="flex items-start gap-4">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold shrink-0 mt-1">
+                        {index + 1}
+                      </div>
+                      <p className="flex-1 pt-1">{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+            
+            {recipe.keywords.length > 0 && (
+              <>
+                <Separator />
+                <div>
+                  <h3 className="text-lg font-bold font-headline mb-2">Keywords</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {recipe.keywords.map(keyword => (
+                      <Badge key={keyword} variant="secondary">{keyword}</Badge>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

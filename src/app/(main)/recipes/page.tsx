@@ -1,0 +1,37 @@
+import Link from 'next/link';
+import { RECIPES } from '@/lib/mock-data';
+import { RecipeCard } from '@/components/recipe/recipe-card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search } from 'lucide-react';
+
+export default function RecipesPage() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          My Recipes
+        </h1>
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search recipes..."
+              className="pl-8"
+            />
+          </div>
+          <Button variant="outline">Filters</Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {RECIPES.map((recipe) => (
+          <Link href={`/recipes/${recipe.id}`} key={recipe.id}>
+            <RecipeCard recipe={recipe} />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
