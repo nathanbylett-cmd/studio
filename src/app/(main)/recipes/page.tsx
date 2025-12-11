@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import { RECIPES } from '@/lib/mock-data';
 import { RecipeCard } from '@/components/recipe/recipe-card';
@@ -6,6 +9,29 @@ import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 
 export default function RecipesPage() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredRecipes, setFilteredRecipes] = useState(RECIPES);
+
+  const handleSearch = () => {
+    if (searchTerm.trim() === '') {
+      setFilteredRecipes(RECIPES);
+      return;
+    }
+    const lowercasedTerm = searchTerm.toLowerCase();
+    const results = RECIPES.filter(recipe =>
+      recipe.title.toLowerCase().includes(lowercasedTerm) ||
+      recipe.description.toLowerCase().includes(lowercasedTerm) ||
+      recipe.keywords.some(k => k.toLowerCase().includes(lowercasedTerm))
+    );
+    setFilteredRecipes(results);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -19,6 +45,9 @@ export default function RecipesPage() {
               type="search"
               placeholder="Search recipes..."
               className="pl-8"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleKeyDown}
             />
           </div>
           <Button variant="outline">Filters</Button>
@@ -26,7 +55,7 @@ export default function RecipesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {RECIPES.map((recipe) => (
+        {filteredRecipes.map((recipe) => (
           <Link href={`/recipes/${recipe.id}`} key={recipe.id}>
             <RecipeCard recipe={recipe} />
           </Link>
