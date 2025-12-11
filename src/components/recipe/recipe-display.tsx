@@ -147,7 +147,7 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold shrink-0 mt-1">
                         {index + 1}
                       </div>
-                      <p className="flex-1 pt-1">{step}</p>
+                      <p className="flex-1 pt-1">{step.replace(/^\d+\.\s*/, '')}</p>
                     </li>
                   ))}
                 </ol>
