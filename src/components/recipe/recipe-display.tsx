@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import Image from 'next/image';
-import { Clock, Users, UtensilsCrossed, Sparkles, Loader2 } from 'lucide-react';
+import { Clock, Users, UtensilsCrossed, Sparkles, Loader2, Sun, Moon } from 'lucide-react';
 import type { Recipe } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,14 +19,33 @@ type RecipeDisplayProps = {
 };
 
 type UnitSystem = 'imperial' | 'metric';
-type DisplayStyle = 'digital' | 'vintage';
+type Theme = 'light' | 'dark';
 
 export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: RecipeDisplayProps) {
   const [recipe, setRecipe] = useState(initialRecipe);
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
-  const [displayStyle, setDisplayStyle] = useState<DisplayStyle>('digital');
+  const [theme, setTheme] = useState<Theme>('light');
   const [adjustment, setAdjustment] = useState('');
   const [isPending, startTransition] = useTransition();
+  
+  useEffect(() => {
+    // Check for saved theme in local storage or user's system preference
+    const savedTheme = localStorage.getItem('theme') as Theme | null;
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    setTheme(initialTheme);
+  }, []);
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [theme]);
+
 
   const handleAdjustRecipe = () => {
     startTransition(async () => {
@@ -58,12 +77,12 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
             </TabsList>
           </Tabs>
           <Tabs
-            value={displayStyle}
-            onValueChange={(value) => setDisplayStyle(value as DisplayStyle)}
+            value={theme}
+            onValueChange={(value) => setTheme(value as Theme)}
           >
             <TabsList>
-              <TabsTrigger value="digital">Digital</TabsTrigger>
-              <TabsTrigger value="vintage">Vintage</TabsTrigger>
+              <TabsTrigger value="light"><Sun className="h-4 w-4 mr-2"/>Light</TabsTrigger>
+              <TabsTrigger value="dark"><Moon className="h-4 w-4 mr-2"/>Dark</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -97,8 +116,8 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
         </CardContent>
       </Card>
 
-      <Card className={cn('overflow-hidden', displayStyle === 'vintage' && 'recipe-vintage')}>
-        <div className={cn(displayStyle === 'vintage' && 'recipe-image-wrapper')}>
+      <Card className="overflow-hidden">
+        <div>
             <div className="relative aspect-[16/9] w-full">
             <Image
                 src={recipe.imageUrl}
@@ -147,7 +166,7 @@ export function RecipeDisplay({ recipe: initialRecipe, adjustRecipeAction }: Rec
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold shrink-0 mt-1">
                         {index + 1}
                       </div>
-                      <p className="flex-1 pt-1">{step.replace(/^\d+\.\s*/, '')}</p>
+                      <p className="flex-1 pt-1">{step}</p>
                     </li>
                   ))}
                 </ol>
