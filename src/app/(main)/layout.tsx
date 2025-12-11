@@ -10,7 +10,7 @@ export default function MainLayout({
   return (
     <SidebarProvider>
       <div className="min-h-screen">
-        <Sidebar>
+        <Sidebar collapsible="offcanvas">
           <AppSidebar />
         </Sidebar>
         <SidebarInset>
