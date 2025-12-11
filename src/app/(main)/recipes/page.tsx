@@ -4,12 +4,18 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { RECIPES } from '@/lib/mock-data';
 import { RecipeCard } from '@/components/recipe/recipe-card';
+import { RecipeListItem } from '@/components/recipe/recipe-list-item';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, X } from 'lucide-react';
+import { Search, X, LayoutGrid, List } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+
+type ViewMode = 'grid' | 'list';
 
 export default function RecipesPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [filteredRecipes, setFilteredRecipes] = useState(RECIPES);
 
   const handleSearch = () => {
@@ -67,16 +73,42 @@ export default function RecipesPage() {
               </Button>
             )}
           </div>
-          <Button variant="outline">Filters</Button>
+          <Tabs
+            value={viewMode}
+            onValueChange={(value) => setViewMode(value as ViewMode)}
+          >
+            <TabsList>
+              <TabsTrigger value="grid">
+                <LayoutGrid className="h-4 w-4" />
+                <span className="sr-only">Grid View</span>
+              </TabsTrigger>
+              <TabsTrigger value="list">
+                <List className="h-4 w-4" />
+                <span className="sr-only">List View</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredRecipes.map((recipe) => (
-          <Link href={`/recipes/${recipe.id}`} key={recipe.id}>
-            <RecipeCard recipe={recipe} />
-          </Link>
-        ))}
+      <div>
+        {viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredRecipes.map((recipe) => (
+              <Link href={`/recipes/${recipe.id}`} key={recipe.id} className="block">
+                <RecipeCard recipe={recipe} />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredRecipes.map((recipe) => (
+               <Link href={`/recipes/${recipe.id}`} key={recipe.id} className="block">
+                 <RecipeListItem recipe={recipe} />
+               </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
